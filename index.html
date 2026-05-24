@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Account - Secure Terminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* GLOBAL DESIGN CONFIG */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background-color: #202124; /* Google Exact Dark BG */
+            color: #e8eaed;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* CONTAINER CARD */
+        .auth-card {
+            width: 100%;
+            max-width: 450px;
+            min-height: 540px;
+            background: #202124;
+            border: 1px solid #3c4043;
+            border-radius: 8px;
+            padding: 48px 40px 36px;
+            position: relative;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+        }
+
+        /* PAGE VISIBILITY CONTROL */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* GOOGLE BRAND BRANDING BRAND LOGO */
+        .google-logo {
+            display: flex;
+            justify-content: center;
+            gap: 1.5px;
+            font-size: 24px;
+            font-weight: 500;
+            letter-spacing: -1.5px;
+            margin-bottom: 16px;
+            user-select: none;
+        }
+
+        .g-blue { color: #4285F4; }
+        .g-red { color: #EA4335; }
+        .g-yellow { color: #FBBC05; }
+        .g-green { color: #34A853; }
+
+        .header-text {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 400;
+            color: #fff;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: #e8eaed;
+            margin-top: 8px;
+        }
+
+        /* MATERIAL FLOATING INPUT */
+        .input-group {
+            position: relative;
+            margin-top: 30px;
+            margin-bottom: 30px;
+        }
+
+        .material-input {
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            border: 1px solid #5f6368;
+            border-radius: 4px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .material-input:focus {
+            border: 2px solid #8ab4f8;
+            padding: 15px;
+        }
+
+        .input-label {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9aa0a6;
+            font-size: 16px;
+            pointer-events: none;
+            transition: 0.2s ease all;
+            background: #202124;
+            padding: 0 4px;
+        }
+
+        .material-input:focus ~ .input-label,
+        .material-input:not(:placeholder-shown) ~ .input-label {
+            top: 0;
+            font-size: 12px;
+            color: #8ab4f8;
+        }
+
+        .forgot-link {
+            color: #8ab4f8;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-block;
+            margin-bottom: 40px;
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .create-btn {
+            color: #8ab4f8;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-next {
+            background: #8ab4f8;
+            color: #202124;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-next:hover {
+            background: #aecbfa;
+        }
+
+        /* LOADER CONFIG */
+        .loader-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #202124;
+            border-radius: 8px;
+            z-index: 9;
+        }
+
+        .material-spinner {
+            width: 36px;
+            height: 36px;
+            border: 3.5px solid rgba(255, 255, 255, 0.1);
+            border-top-color: #4285F4;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+        }
+
+        /* PAGE 2: GOOGLE REALISTIC DASHBOARD */
+        .dashboard-top-logo {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #3c4043;
+            padding-bottom: 20px;
+        }
+
+        .verify-status-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #81c995; /* Success Dark Green */
+            font-size: 22px;
+            font-weight: 400;
+            margin-bottom: 4px;
+        }
+
+        .verify-status-title svg {
+            width: 22px;
+            height: 22px;
+            fill: #81c995;
+        }
+
+        .user-identity {
+            text-align: center;
+            color: #9aa0a6;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Success Card Box */
+        .alert-box {
+            background: rgba(129, 201, 149, 0.04);
+            border: 1px solid rgba(129, 201, 149, 0.25);
+            border-radius: 8px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-box svg {
+            width: 20px;
+            height: 20px;
+            fill: #81c995;
+            flex-shrink: 0;
+        }
+
+        /* Device Session Block Layout */
+        .session-card {
+            background: #202124;
+            border: 1px solid #3c4043;
+            border-radius: 8px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .icon-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-container svg {
+            width: 24px;
+            height: 24px;
+            fill: #9aa0a6;
+        }
+
+        .session-details {
+            flex-grow: 1;
+        }
+
+        .session-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .session-meta {
+            font-size: 12px;
+            color: #9aa0a6;
+            margin-top: 2px;
+        }
+
+        .status-green-text {
+            font-size: 13px;
+            color: #81c995;
+        }
+
+        .status-pill {
+            font-size: 12px;
+            color: #81c995;
+            background: rgba(129, 201, 149, 0.09);
+            padding: 4px 8px;
+            border-radius: 4px;
+        }
+
+        .dashboard-notice {
+            font-size: 14px;
+            color: #9aa0a6;
+            line-height: 1.45;
+            margin: 24px 0;
+            text-align: center;
+        }
+
+        /* Buttons styles */
+        .primary-blue-btn {
+            width: 100%;
+            background: #1a73e8;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3);
+            transition: background 0.2s;
+        }
+
+        .primary-blue-btn:hover {
+            background: #2b7de9;
+        }
+
+        .text-signout-btn {
+            background: transparent;
+            color: #8ab4f8;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-top: 16px;
+            display: inline-block;
+        }
+
+        .text-signout-btn:hover {
+            color: #aecbfa;
+        }
+
+        .footer-utility-links {
+            margin-top: 32px;
+            font-size: 13px;
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .footer-utility-links a {
+            color: #8ab4f8;
+            text-decoration: none;
+        }
+
+        .footer-utility-links a:hover {
+            text-decoration: underline;
+        }
+
+        .divider-dot {
+            color: #3c4043;
+        }
+
+        /* ANIMATIONS DEF */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* RESPONSIVE CONTROL */
+        @media (max-width: 480px) {
+            body { align-items: flex-start; padding-top: 24px; }
+            .auth-card { border: none; box-shadow: none; padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        
+        <div class="loader-screen" id="spinnerLayer">
+            <div class="material-spinner"></div>
+        </div>
+
+        <div class="page active" id="loginWrapper">
+            <div class="header-text">
+                <div class="google-logo">
+                    <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+                </div>
+                <h1>Sign in</h1>
+                <div class="subtitle">to continue to your Google Dashboard</div>
+            </div>
+
+            <form onsubmit="handleAuthGateway(event)">
+                <div class="input-group">
+                    <input type="email" id="userEmailInputField" class="material-input" placeholder=" " required autocomplete="off">
+                    <label class="input-label">Email or phone</label>
+                </div>
+
+                <span class="forgot-link">Forgot email?</span>
+
+                <div class="action-row">
+                    <span class="create-btn">Create account</span>
+                    <button type="submit" class="btn-next">Next</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="page" id="dashboardWrapper">
+            
+            <div class="dashboard-top-logo">
+                <div class="google-logo" style="margin-bottom: 0;">
+                    <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+                </div>
+            </div>
+
+            <div style="text-align: center;">
+                <div class="verify-status-title">
+                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                    <span>Signed in</span>
+                </div>
+                <div class="user-identity" id="injectedUserEmail">shimulprinters82@gmail.com</div>
+            </div>
+
+            <div class="alert-box">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <span>Device verified successfully</span>
+            </div>
+
+            <div class="session-card">
+                <div class="icon-container">
+                    <svg viewBox="0 0 24 24"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+                </div>
+                <div class="session-details">
+                    <div class="session-title">Pixel 7 Pro</div>
+                    <div class="session-meta">Last active: just now • Android 15</div>
+                </div>
+                <span class="status-green-text">Active now</span>
+            </div>
+
+            <div class="session-card">
+                <div class="icon-container">
+                    <svg viewBox="0 0 24 24"><path d="M22 18V3H2v15H0v2h24v-2h-2zm-8 0h-4v-1h4v1zm6-3H4V5h16v10z"/></svg>
+                </div>
+                <div class="session-details">
+                    <div class="session-title">This browser (current)</div>
+                    <div class="session-meta">Firefox on Linux • Just signed in</div>
+                </div>
+                <span class="status-pill">This device</span>
+            </div>
+
+            <div class="dashboard-notice">
+                You are signed in. You can now access Gmail, Drive, and more.
+            </div>
+
+            <div style="text-align: center;">
+                <button class="primary-blue-btn">Go to Gmail</button>
+                <button class="text-signout-btn" onclick="terminateSession()">Sign out</button>
+            </div>
+
+            <div class="footer-utility-links">
+                <a href="#">Manage devices</a>
+                <span class="divider-dot">•</span>
+                <a href="#">Security checkup</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function handleAuthGateway(event) {
+            event.preventDefault();
+            
+            const emailInputData = document.getElementById('userEmailInputField').value;
+            const loginWrapper = document.getElementById('loginWrapper');
+            const dashboardWrapper = document.getElementById('dashboardWrapper');
+            const spinnerLayer = document.getElementById('spinnerLayer');
+
+            // 1. Hide Login Screen
+            loginWrapper.style.display = 'none';
+            
+            // 2. Fire Material Loader
+            spinnerLayer.style.display = 'flex';
+
+            // 3. Precise 1.5 Seconds Loading Transition
+            setTimeout(() => {
+                spinnerLayer.style.display = 'none';
+                
+                // Set Global Input Email
+                document.getElementById('injectedUserEmail').innerText = emailInputData;
+                
+                // Show Dashboard
+                dashboardWrapper.classList.add('active');
+                dashboardWrapper.style.display = 'block';
+            }, 1500);
+        }
+
+        function terminateSession() {
+            const loginWrapper = document.getElementById('loginWrapper');
+            const dashboardWrapper = document.getElementById('dashboardWrapper');
+            
+            dashboardWrapper.style.display = 'none';
+            dashboardWrapper.classList.remove('active');
+            
+            loginWrapper.style.display = 'block';
+            document.getElementById('userEmailInputField').value = '';
+        }
+    </script>
+</body>
+</html>
